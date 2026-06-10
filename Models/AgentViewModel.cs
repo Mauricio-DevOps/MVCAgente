@@ -108,6 +108,8 @@ public static class AgentDefaults
         return new AgentNotificationSettingsResponse(
             storeId,
             StaffNotificationPhoneNumber: null,
+            TwilioAccountSid: null,
+            HasTwilioAuthToken: false,
             UpdatedAtUtc: string.Empty);
     }
 
@@ -178,6 +180,12 @@ public sealed class AgentNotificationSettingsFormInput
 {
     public string? StaffNotificationPhoneNumber { get; set; }
 
+    public string? TwilioAccountSid { get; set; }
+
+    public string? TwilioAuthToken { get; set; }
+
+    public bool HasTwilioAuthToken { get; set; }
+
     public static AgentNotificationSettingsFormInput CreateDefault()
     {
         return new AgentNotificationSettingsFormInput();
@@ -187,7 +195,10 @@ public sealed class AgentNotificationSettingsFormInput
     {
         return new AgentNotificationSettingsFormInput
         {
-            StaffNotificationPhoneNumber = response.StaffNotificationPhoneNumber
+            StaffNotificationPhoneNumber = response.StaffNotificationPhoneNumber,
+            TwilioAccountSid = response.TwilioAccountSid,
+            TwilioAuthToken = null,
+            HasTwilioAuthToken = response.HasTwilioAuthToken
         };
     }
 }
@@ -538,11 +549,15 @@ public sealed record AgentPersonaSettingsUpsertRequest(
 public sealed record AgentNotificationSettingsResponse(
     string StoreId,
     string? StaffNotificationPhoneNumber,
+    string? TwilioAccountSid,
+    bool HasTwilioAuthToken,
     string UpdatedAtUtc);
 
 public sealed record AgentNotificationSettingsUpsertRequest(
     string StoreId,
-    string? StaffNotificationPhoneNumber);
+    string? StaffNotificationPhoneNumber,
+    string? TwilioAccountSid,
+    string? TwilioAuthToken);
 
 public sealed record AgentPersonaFaqResponse(
     string Id,
