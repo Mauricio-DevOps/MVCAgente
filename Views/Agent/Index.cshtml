@@ -140,8 +140,35 @@
                    maxlength="32" />
         </div>
 
+        <div class="agent-field">
+            <label for="twilioAccountSid" class="form-label">Twilio Account SID</label>
+            <input id="twilioAccountSid"
+                   name="NotificationSettingsForm.TwilioAccountSid"
+                   class="form-control"
+                   type="text"
+                   value="@Model.NotificationSettingsForm.TwilioAccountSid"
+                   autocomplete="off"
+                   maxlength="64" />
+        </div>
+
+        <div class="agent-field">
+            <label for="twilioAuthToken" class="form-label">Twilio Auth Token</label>
+            <input id="twilioAuthToken"
+                   name="NotificationSettingsForm.TwilioAuthToken"
+                   class="form-control"
+                   type="password"
+                   value=""
+                   autocomplete="new-password"
+                   maxlength="128"
+                   placeholder="@(Model.NotificationSettingsForm.HasTwilioAuthToken ? "Token ja salvo" : "")" />
+            @if (Model.NotificationSettingsForm.HasTwilioAuthToken)
+            {
+                <span class="text-muted small">Deixe em branco para manter o token atual.</span>
+            }
+        </div>
+
         <div class="agent-bulk-actions">
-            <button type="submit" class="btn btn-primary">Salvar telefone</button>
+            <button type="submit" class="btn btn-primary">Salvar configuracoes</button>
         </div>
     </form>
 </section>

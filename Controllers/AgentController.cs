@@ -82,6 +82,7 @@ public sealed class AgentController : Controller
         CancellationToken cancellationToken)
     {
         var model = await CreateModelAsync(cancellationToken);
+        input.HasTwilioAuthToken = model.NotificationSettings.HasTwilioAuthToken;
         model.NotificationSettingsForm = input;
 
         if (!CanUseAgent(model))
@@ -94,18 +95,20 @@ public sealed class AgentController : Controller
             model.NotificationSettings = await _apiClient.SaveAgentNotificationSettingsAsync(
                 new AgentNotificationSettingsUpsertRequest(
                     model.CompanyPhone,
-                    input.StaffNotificationPhoneNumber?.Trim()),
+                    input.StaffNotificationPhoneNumber?.Trim(),
+                    input.TwilioAccountSid?.Trim(),
+                    input.TwilioAuthToken?.Trim()),
                 cancellationToken);
             model.NotificationSettingsForm = AgentNotificationSettingsFormInput.FromResponse(model.NotificationSettings);
-            model.SuccessMessage = "Telefone responsavel salvo.";
+            model.SuccessMessage = "Configuracoes do WhatsApp salvas.";
         }
         catch (HttpRequestException)
         {
-            model.ErrorMessage = "Nao foi possivel salvar o telefone responsavel.";
+            model.ErrorMessage = "Nao foi possivel salvar as configuracoes do WhatsApp.";
         }
         catch (TaskCanceledException)
         {
-            model.ErrorMessage = "A API demorou para salvar o telefone responsavel.";
+            model.ErrorMessage = "A API demorou para salvar as configuracoes do WhatsApp.";
         }
 
         return View("Index", model);
