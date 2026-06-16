@@ -26,6 +26,12 @@ public sealed class AgentViewModel
     public AgentNotificationSettingsFormInput NotificationSettingsForm { get; set; } =
         AgentNotificationSettingsFormInput.CreateDefault();
 
+    public AgentMercadoPagoSettingsResponse MercadoPagoSettings { get; set; } =
+        AgentDefaults.CreateDefaultMercadoPagoSettings(string.Empty);
+
+    public AgentMercadoPagoSettingsFormInput MercadoPagoSettingsForm { get; set; } =
+        AgentMercadoPagoSettingsFormInput.CreateDefault();
+
     public AgentFeedbackSettingsResponse FeedbackSettings { get; set; } =
         AgentDefaults.CreateDefaultFeedbackSettings(string.Empty);
 
@@ -110,6 +116,17 @@ public static class AgentDefaults
             StaffNotificationPhoneNumber: null,
             TwilioAccountSid: null,
             HasTwilioAuthToken: false,
+            UpdatedAtUtc: string.Empty);
+    }
+
+    public static AgentMercadoPagoSettingsResponse CreateDefaultMercadoPagoSettings(string storeId)
+    {
+        return new AgentMercadoPagoSettingsResponse(
+            storeId,
+            IsEnabled: false,
+            HasAccessToken: false,
+            HasWebhookSecret: false,
+            MercadoPagoUserId: null,
             UpdatedAtUtc: string.Empty);
     }
 
@@ -199,6 +216,39 @@ public sealed class AgentNotificationSettingsFormInput
             TwilioAccountSid = response.TwilioAccountSid,
             TwilioAuthToken = null,
             HasTwilioAuthToken = response.HasTwilioAuthToken
+        };
+    }
+}
+
+public sealed class AgentMercadoPagoSettingsFormInput
+{
+    public string? AccessToken { get; set; }
+
+    public string? WebhookSecret { get; set; }
+
+    public bool IsEnabled { get; set; }
+
+    public bool HasAccessToken { get; set; }
+
+    public bool HasWebhookSecret { get; set; }
+
+    public string? MercadoPagoUserId { get; set; }
+
+    public static AgentMercadoPagoSettingsFormInput CreateDefault()
+    {
+        return new AgentMercadoPagoSettingsFormInput();
+    }
+
+    public static AgentMercadoPagoSettingsFormInput FromResponse(AgentMercadoPagoSettingsResponse response)
+    {
+        return new AgentMercadoPagoSettingsFormInput
+        {
+            AccessToken = null,
+            WebhookSecret = null,
+            IsEnabled = response.IsEnabled,
+            HasAccessToken = response.HasAccessToken,
+            HasWebhookSecret = response.HasWebhookSecret,
+            MercadoPagoUserId = response.MercadoPagoUserId
         };
     }
 }
@@ -558,6 +608,19 @@ public sealed record AgentNotificationSettingsUpsertRequest(
     string? StaffNotificationPhoneNumber,
     string? TwilioAccountSid,
     string? TwilioAuthToken);
+
+public sealed record AgentMercadoPagoSettingsResponse(
+    string StoreId,
+    bool IsEnabled,
+    bool HasAccessToken,
+    bool HasWebhookSecret,
+    string? MercadoPagoUserId,
+    string UpdatedAtUtc);
+
+public sealed record AgentMercadoPagoSettingsUpsertRequest(
+    string StoreId,
+    string? AccessToken,
+    string? WebhookSecret);
 
 public sealed record AgentPersonaFaqResponse(
     string Id,

@@ -171,6 +171,58 @@
             <button type="submit" class="btn btn-primary">Salvar configuracoes</button>
         </div>
     </form>
+
+    <div class="panel-heading feedback-history-heading">
+        <h3>Mercado Pago</h3>
+        @if (Model.MercadoPagoSettingsForm.IsEnabled)
+        {
+            <span class="muted">
+                Ativo@(string.IsNullOrWhiteSpace(Model.MercadoPagoSettingsForm.MercadoPagoUserId) ? "" : $" - user ID: {Model.MercadoPagoSettingsForm.MercadoPagoUserId}")
+            </span>
+        }
+        else
+        {
+            <span class="muted">Nao configurado</span>
+        }
+    </div>
+
+    <form asp-action="SaveMercadoPagoSettings" method="post" class="agent-notification-form">
+        <div class="agent-field">
+            <label for="mercadoPagoAccessToken" class="form-label">Mercado Pago Access Token</label>
+            <input id="mercadoPagoAccessToken"
+                   name="MercadoPagoSettingsForm.AccessToken"
+                   class="form-control"
+                   type="password"
+                   value=""
+                   autocomplete="new-password"
+                   maxlength="2048"
+                   placeholder="@(Model.MercadoPagoSettingsForm.HasAccessToken ? "Access token ja salvo" : "")" />
+            @if (Model.MercadoPagoSettingsForm.HasAccessToken)
+            {
+                <span class="text-muted small">Deixe em branco para manter o access token atual.</span>
+            }
+        </div>
+
+        <div class="agent-field">
+            <label for="mercadoPagoWebhookSecret" class="form-label">Mercado Pago Webhook Secret</label>
+            <input id="mercadoPagoWebhookSecret"
+                   name="MercadoPagoSettingsForm.WebhookSecret"
+                   class="form-control"
+                   type="password"
+                   value=""
+                   autocomplete="new-password"
+                   maxlength="2048"
+                   placeholder="@(Model.MercadoPagoSettingsForm.HasWebhookSecret ? "Webhook secret ja salvo" : "")" />
+            @if (Model.MercadoPagoSettingsForm.HasWebhookSecret)
+            {
+                <span class="text-muted small">Deixe em branco para manter o webhook secret atual.</span>
+            }
+        </div>
+
+        <div class="agent-bulk-actions">
+            <button type="submit" class="btn btn-primary">Salvar Mercado Pago</button>
+        </div>
+    </form>
 </section>
 
 <section class="panel agent-section agent-feedback-section">

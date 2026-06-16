@@ -273,6 +273,29 @@ public sealed class ApiClient
             AgentDefaults.CreateDefaultNotificationSettings(request.StoreId);
     }
 
+    public async Task<AgentMercadoPagoSettingsResponse> GetAgentMercadoPagoSettingsAsync(
+        string storeId,
+        CancellationToken cancellationToken)
+    {
+        return await _httpClient.GetFromJsonAsync<AgentMercadoPagoSettingsResponse>(
+            $"/api/admin/agent/payments/mercadopago/settings?storeId={Uri.EscapeDataString(storeId)}",
+            cancellationToken) ?? AgentDefaults.CreateDefaultMercadoPagoSettings(storeId);
+    }
+
+    public async Task<AgentMercadoPagoSettingsResponse> SaveAgentMercadoPagoSettingsAsync(
+        AgentMercadoPagoSettingsUpsertRequest request,
+        CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.PutAsJsonAsync(
+            "/api/admin/agent/payments/mercadopago/settings",
+            request,
+            cancellationToken);
+
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<AgentMercadoPagoSettingsResponse>(cancellationToken) ??
+            AgentDefaults.CreateDefaultMercadoPagoSettings(request.StoreId);
+    }
+
     public async Task<AgentFeedbackSettingsResponse> GetAgentFeedbackSettingsAsync(
         string storeId,
         CancellationToken cancellationToken)
