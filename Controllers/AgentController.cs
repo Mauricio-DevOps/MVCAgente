@@ -116,6 +116,47 @@ public sealed class AgentController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveMercadoPagoSettings(
+        [Bind(Prefix = "MercadoPagoSettingsForm")] AgentMercadoPagoSettingsFormInput input,
+        CancellationToken cancellationToken)
+    {
+        var model = await CreateModelAsync(cancellationToken);
+        input.IsEnabled = model.MercadoPagoSettings.IsEnabled;
+        input.HasAccessToken = model.MercadoPagoSettings.HasAccessToken;
+        input.HasWebhookSecret = model.MercadoPagoSettings.HasWebhookSecret;
+        input.MercadoPagoUserId = model.MercadoPagoSettings.MercadoPagoUserId;
+        model.MercadoPagoSettingsForm = input;
+
+        if (!CanUseAgent(model))
+        {
+            return View("Index", model);
+        }
+
+        try
+        {
+            model.MercadoPagoSettings = await _apiClient.SaveAgentMercadoPagoSettingsAsync(
+                new AgentMercadoPagoSettingsUpsertRequest(
+                    model.CompanyPhone,
+                    input.AccessToken?.Trim(),
+                    input.WebhookSecret?.Trim()),
+                cancellationToken);
+            model.MercadoPagoSettingsForm = AgentMercadoPagoSettingsFormInput.FromResponse(model.MercadoPagoSettings);
+            model.SuccessMessage = "Credenciais Mercado Pago salvas.";
+        }
+        catch (HttpRequestException)
+        {
+            model.ErrorMessage = "Nao foi possivel salvar as credenciais Mercado Pago.";
+        }
+        catch (TaskCanceledException)
+        {
+            model.ErrorMessage = "A API demorou para salvar as credenciais Mercado Pago.";
+        }
+
+        return View("Index", model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveFeedbackSettings(
         [Bind(Prefix = "FeedbackSettingsForm")] AgentFeedbackSettingsFormInput input,
         CancellationToken cancellationToken)
@@ -493,6 +534,8 @@ public sealed class AgentController : Controller
             model.Persona = await _apiClient.GetAgentPersonaAsync(model.CompanyPhone, cancellationToken);
             model.NotificationSettings = await _apiClient.GetAgentNotificationSettingsAsync(model.CompanyPhone, cancellationToken);
             model.NotificationSettingsForm = AgentNotificationSettingsFormInput.FromResponse(model.NotificationSettings);
+            model.MercadoPagoSettings = await _apiClient.GetAgentMercadoPagoSettingsAsync(model.CompanyPhone, cancellationToken);
+            model.MercadoPagoSettingsForm = AgentMercadoPagoSettingsFormInput.FromResponse(model.MercadoPagoSettings);
             model.FeedbackSettings = await _apiClient.GetAgentFeedbackSettingsAsync(model.CompanyPhone, cancellationToken);
             model.FeedbackSettingsForm = AgentFeedbackSettingsFormInput.FromResponse(model.FeedbackSettings);
             model.FeedbackSolicitations = await _apiClient.GetAgentFeedbackSolicitationsAsync(model.CompanyPhone, cancellationToken);
